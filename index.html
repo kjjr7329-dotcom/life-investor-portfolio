@@ -163,7 +163,21 @@ nav {
   font-size:2.8rem; background:var(--bg2); overflow:hidden;
   position:relative;
 }
-.log-thumb img { width:100%; height:100%; object-fit:cover; }
+.log-thumb img { width:100%; height:100%; object-fit:cover; cursor:zoom-in; }
+.log-thumb img.fit-all { object-fit:contain; background:#f3e6cc; }
+
+/* ── 사진 크게 보기 ── */
+.photo-viewer {
+  position:fixed; inset:0; z-index:500; display:none;
+  align-items:center; justify-content:center; padding:1rem;
+  background:rgba(10,10,8,.9); cursor:zoom-out;
+}
+.photo-viewer.open { display:flex; }
+.photo-viewer img { max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; }
+.photo-viewer-close {
+  position:absolute; top:1rem; right:1rem; width:44px; height:44px; border-radius:50%;
+  border:none; background:rgba(255,255,255,.15); color:#fff; font-size:1.4rem; cursor:pointer;
+}
 .log-date-badge {
   position:absolute; bottom:.65rem; left:.65rem;
   background:rgba(0,0,0,0.52); backdrop-filter:blur(6px);
@@ -397,6 +411,18 @@ footer p { font-size:.78rem; }
   -->
 
   <div class="log-grid" id="logGrid">
+
+    <div class="log-card" data-cat="가족">
+      <div class="log-thumb">
+        <img src="photos/family-2026-11r.png" class="fit-all">
+        <span class="log-date-badge">2026. 11</span>
+      </div>
+      <div class="log-body">
+        <p class="log-meta">가족</p>
+        <h3 class="log-title">만화로 다시 보는 예순한 번째 생일</h3>
+        <p class="log-desc">"할아버지 사랑해요!" — 그날의 웃음이 한 컷 한 컷 그림이 되었다</p>
+      </div>
+    </div>
 
     <div class="log-card" data-cat="가족">
       <div class="log-thumb">
@@ -1188,6 +1214,34 @@ renderPage();
 const io = new IntersectionObserver(entries =>
   entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('on'); }), { threshold: 0.1 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<!-- 사진 크게 보기 -->
+<div class="photo-viewer" id="photoViewer">
+  <button class="photo-viewer-close" aria-label="닫기">✕</button>
+  <img id="photoViewerImg" alt="">
+</div>
+<script>
+(function(){
+  const viewer = document.getElementById('photoViewer');
+  const big = document.getElementById('photoViewerImg');
+  const grid = document.getElementById('logGrid');
+  if (!viewer || !grid) return;
+  grid.addEventListener('click', e => {
+    const img = e.target.closest('.log-thumb img');
+    if (!img) return;
+    big.src = img.src;
+    viewer.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+  function close(){
+    viewer.classList.remove('open');
+    big.removeAttribute('src');
+    document.body.style.overflow = '';
+  }
+  viewer.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
 </script>
 </body>
 </html>
